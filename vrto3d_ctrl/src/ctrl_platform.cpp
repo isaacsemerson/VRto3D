@@ -24,6 +24,7 @@
 
 #ifdef _WIN32
 #include "vrto3dlib/win32_helper.hpp"
+#include "python_client.h"
 #else
 #include <dlfcn.h>
 #include <unistd.h>
@@ -49,7 +50,7 @@ bool IsGameProcessName(const std::string& name)
                    [](unsigned char c) { return (char)std::tolower(c); });
     if (Skip_Processes.find(lower) != Skip_Processes.end()) return false;
 #ifdef _WIN32
-    return lower.find("exe") != std::string::npos;
+    return !vrto3d::IsPythonClient(lower) && lower.find("exe") != std::string::npos;
 #else
     return !lower.empty() && lower != "<unknown>";
 #endif

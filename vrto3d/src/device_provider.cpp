@@ -24,6 +24,7 @@
 #include <tchar.h>
 
 #include "vrto3dlib/win32_helper.hpp"
+#include "python_client.h"
 #include "device_provider.h"
 #include "dx11_renderer.h"
 #include "direct_mode_component.h"
@@ -190,7 +191,8 @@ void MyDeviceProvider::RunFrame()
             std::transform(lowerAppName.begin(), lowerAppName.end(), lowerAppName.begin(), ::tolower);
             
 #ifdef _WIN32
-            const bool name_is_game = lowerAppName.find("exe") != std::string::npos;
+            const bool name_is_game = !vrto3d::IsPythonClient(lowerAppName) &&
+                                      lowerAppName.find("exe") != std::string::npos;
 #else
             // Native Linux games have no .exe suffix; Proton games keep it.
             const bool name_is_game = !lowerAppName.empty();
