@@ -1,5 +1,7 @@
 # VRto3D
 
+**Experimental Windows fork based on V5.1.0.** See [Direct stereo capture](DIRECT_STEREO.md) for the build, test and rollback instructions. This branch adds a shared-memory stereo reader and keeps Python clients from switching headset and controller profiles. The upstream installer does not include these changes.
+
 - OpenVR Driver (OpenXR also supported) that can render in any stereo format natively
 - Compatible games play great with a XInput controller. No motion controls required!
 - VRto3D itself does not "fix" games for 3D, but it allows you to run VR modded (fixed) games on a 3D Display
