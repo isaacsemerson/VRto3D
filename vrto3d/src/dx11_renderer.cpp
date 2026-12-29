@@ -420,6 +420,9 @@ bool Dx11Renderer::CheckAndMarkDeviceDead(HRESULT hr, const char* origin)
               << " — stopping renderer. SteamVR restart required.";
         // Drop everything that might be holding a reference to the dying
         // device's resources. This unblocks SteamVR shutdown cleanly.
+#ifdef _WIN32
+        direct_stereo_.Reset();
+#endif
         shared_texture_cache_.clear();
         composite_srv_cache_.clear();
         out_sbs_.Reset();
@@ -439,6 +442,9 @@ void Dx11Renderer::OnAppDisconnect()
     paused_for_disconnect_.store(true, std::memory_order_release);
 
     std::lock_guard<std::mutex> ctx_lk(context_mutex_);
+#ifdef _WIN32
+    direct_stereo_.Reset();
+#endif
     shared_texture_cache_.clear();
     composite_srv_cache_.clear();
     // out_sbs_ is sized for the previous game's resolution; the next game may
@@ -1079,6 +1085,9 @@ void Dx11Renderer::OnDirectModeFrame(const DirectModeLayerPair* layers,
         context_->OMSetRenderTargets(1, &null_rtv, nullptr);
     }
 
+#ifdef _WIN32
+    direct_stereo_.Submit(device_.Get(), context_.Get(), out_sbs_.Get());
+#endif
     // Auto-depth: dispatch the disparity compute pass on the freshly-copied
     // out_sbs_, before OSD composite so the analysis runs on the clean frame.
     if (osd_component_ && osd_component_->IsAutoDepthEnabled()) {
@@ -1125,6 +1134,9 @@ void Dx11Renderer::OnDirectModeFrame(const DirectModeLayerPair* layers,
 
     if (acquired) sync_mutex->ReleaseSync(0);
 
+#ifdef _WIN32
+    direct_stereo_.Poll(context_.Get());
+#endif
     // Signal the window thread that out_sbs_ holds a fresh composite so it
     // can wake from cv.wait_for and present immediately — drives the
     // window-thread pace off the compositor's actual submit rate rather
@@ -1293,6 +1305,9 @@ void Dx11Renderer::Shutdown()
         auto_depth_.reset();
     }
 
+#ifdef _WIN32
+    direct_stereo_.Reset();
+#endif
     shared_texture_cache_.clear();
     composite_srv_cache_.clear();
     for (auto& pl : pending_layers_) { pl.left.Reset(); pl.right.Reset(); }

@@ -29,6 +29,9 @@
 #include <d3d11.h>
 #include <dxgi1_2.h>
 
+#ifdef _WIN32
+#include "direct_stereo.h"
+#endif
 #include "openvr_driver.h"
 #include "platform.h"
 #include "presenter/output_presenter.h"
@@ -238,6 +241,9 @@ private:
     // Held briefly on each side — ~1ms typical — so the compositor never
     // waits significantly on us, and vice versa.
     std::mutex context_mutex_;
+#ifdef _WIN32
+    DirectStereo direct_stereo_;
+#endif
 
     // Compositor -> window-thread frame handoff. Only the latest pending
     // layer batch is kept; if the window thread can't keep up, older frames
