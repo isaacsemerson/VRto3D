@@ -4,7 +4,18 @@ This experimental branch targets VRto3D **V5.1.0**. The headset driver exports t
 
 ## Build on the PC
 
-Use Git, 64-bit Python 3.10+ with the Windows Python launcher, and Visual Studio 2022 with Desktop development with C++, MSVC v143 and a Windows SDK. Close SteamVR and any other readers. In **x64 Native Tools Command Prompt for VS 2022** run the following.
+Use Git, 64-bit Python 3.10+ with the Windows Python launcher, and Visual Studio 2026 with Desktop development with C++ and a Windows SDK. Close SteamVR and any other readers. Use the **x64 Developer Command Prompt**.
+
+The helper selects v145 with MSBuild 18 (VS 2026) and v143 with MSBuild 17 (VS 2022). It also passes that choice to NV3DLib. VS 2026 needs no v143 installation. The dependency filename `VRto3DLib.v143.vcxproj` stays the same with either compiler.
+
+For an existing checkout on `direct-stereo` with the Python environment set up, run only these commands.
+
+```bat
+git pull --ff-only origin direct-stereo
+.venv\Scripts\python.exe tools\build_stereo.py
+```
+
+For a fresh checkout, run the following.
 
 ```bat
 git clone --branch direct-stereo --single-branch https://github.com/isaacsemerson/VRto3D.git VRto3D-stereo

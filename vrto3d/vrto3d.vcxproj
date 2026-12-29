@@ -92,6 +92,13 @@
     <OutDir>$(SolutionDir)output\drivers\$(ProjectName)\bin\win$(PlatformArchitecture)\</OutDir>
     <TargetName>driver_$(ProjectName)</TargetName>
   </PropertyGroup>
+  <!-- Build only the static library, using the parent MSBuild and toolset.
+       The upstream PowerShell wrapper starts a separate build with its own defaults. -->
+  <ItemDefinitionGroup>
+    <PreBuildEvent>
+      <Command>"$(MSBuildBinPath)\MSBuild.exe" "$(ProjectDir)..\external\NV3D-Lib\NV3DLib.sln" /t:NV3DLib /p:Configuration=$(Configuration)-MD /p:Platform=$(PlatformShortName) /p:PlatformToolset=$(PlatformToolset) /nologo /v:minimal</Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -109,13 +116,6 @@
       <AdditionalDependencies>openvr_api.lib;d3d11.lib;dxgi.lib;dxguid.lib;d3dcompiler.lib;d3d9.lib;ws2_32.lib;simulatedreality.lib;SimulatedRealityCore.lib;SimulatedRealityDirectX.lib;SimulatedRealityDisplays.lib;SimulatedRealityFaceTrackers.lib;DimencoWeaving.lib;opencv_core343.lib;NV3DLib-mdd.lib;nvapi64.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <DelayLoadDLLs>simulatedreality.dll;SimulatedRealityCore.dll;SimulatedRealityDirectX.dll;SimulatedRealityDisplays.dll;SimulatedRealityFaceTrackers.dll;DimencoWeaving.dll;opencv_core343.dll;nvapi64.dll;openvr_api.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
-    <PreBuildEvent>
-      <!-- Build only the NV3DLib static lib target inside the submodule
-           (skips its DX11/DX12/OGL/Vulkan sample exes). $(Configuration)-MD
-           maps Debug/Release onto NV3D-Lib's Debug-MD/Release-MD configs,
-           matching this project's default /MDd //MD runtime. -->
-      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\external\NV3D-Lib\tools\build.ps1" -Configuration $(Configuration)-MD -Platform $(PlatformShortName) -Target NV3DLib</Command>
-    </PreBuildEvent>
     <PostBuildEvent>
       <Command>
 		XCOPY "$(ProjectDir)$(ProjectName)" "$(SolutionDir)output\drivers\$(ProjectName)" /S /Y /I
@@ -145,13 +145,6 @@
       <AdditionalDependencies>openvr_api.lib;d3d11.lib;dxgi.lib;dxguid.lib;d3dcompiler.lib;d3d9.lib;ws2_32.lib;simulatedreality.lib;SimulatedRealityCore.lib;SimulatedRealityDirectX.lib;SimulatedRealityDisplays.lib;SimulatedRealityFaceTrackers.lib;DimencoWeaving.lib;opencv_core343.lib;NV3DLib-md.lib;nvapi64.lib;delayimp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <DelayLoadDLLs>simulatedreality.dll;SimulatedRealityCore.dll;SimulatedRealityDirectX.dll;SimulatedRealityDisplays.dll;SimulatedRealityFaceTrackers.dll;DimencoWeaving.dll;opencv_core343.dll;nvapi64.dll;openvr_api.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
-    <PreBuildEvent>
-      <!-- Build only the NV3DLib static lib target inside the submodule
-           (skips its DX11/DX12/OGL/Vulkan sample exes). $(Configuration)-MD
-           maps Debug/Release onto NV3D-Lib's Debug-MD/Release-MD configs,
-           matching this project's default /MDd //MD runtime. -->
-      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\external\NV3D-Lib\tools\build.ps1" -Configuration $(Configuration)-MD -Platform $(PlatformShortName) -Target NV3DLib</Command>
-    </PreBuildEvent>
     <PostBuildEvent>
       <Command>
 		XCOPY "$(ProjectDir)$(ProjectName)" "$(SolutionDir)output\drivers\$(ProjectName)" /S /Y /I
@@ -177,13 +170,6 @@
       <DelayLoadDLLs>simulatedreality.dll;SimulatedRealityCore.dll;SimulatedRealityDirectX.dll;SimulatedRealityDisplays.dll;SimulatedRealityFaceTrackers.dll;DimencoWeaving.dll;opencv_core343.dll;nvapi64.dll;openvr_api.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <AdditionalLibraryDirectories>..\external\openvr\lib\win$(PlatformArchitecture);..\external\SR-lib\SR-SDK-1.34.10\x64\lib;..\external\SR-lib\SR-SDK-1.34.10\x64\third_party\OpenCV\lib\x64;..\external\nvapi\amd64;..\external\NV3D-Lib\NV3DLib\lib\x$(PlatformArchitecture)\$(Configuration)-MD</AdditionalLibraryDirectories>
     </Link>
-    <PreBuildEvent>
-      <!-- Build only the NV3DLib static lib target inside the submodule
-           (skips its DX11/DX12/OGL/Vulkan sample exes). $(Configuration)-MD
-           maps Debug/Release onto NV3D-Lib's Debug-MD/Release-MD configs,
-           matching this project's default /MDd //MD runtime. -->
-      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\external\NV3D-Lib\tools\build.ps1" -Configuration $(Configuration)-MD -Platform $(PlatformShortName) -Target NV3DLib</Command>
-    </PreBuildEvent>
     <PostBuildEvent>
       <Command>
 		XCOPY "$(ProjectDir)$(ProjectName)" "$(SolutionDir)output\drivers\$(ProjectName)" /S /Y /I
@@ -213,13 +199,6 @@
       <DelayLoadDLLs>simulatedreality.dll;SimulatedRealityCore.dll;SimulatedRealityDirectX.dll;SimulatedRealityDisplays.dll;SimulatedRealityFaceTrackers.dll;DimencoWeaving.dll;opencv_core343.dll;nvapi64.dll;openvr_api.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <AdditionalLibraryDirectories>..\external\openvr\lib\win$(PlatformArchitecture);..\external\SR-lib\SR-SDK-1.34.10\x64\lib;..\external\SR-lib\SR-SDK-1.34.10\x64\third_party\OpenCV\lib\x64;..\external\nvapi\amd64;..\external\NV3D-Lib\NV3DLib\lib\x$(PlatformArchitecture)\$(Configuration)-MD</AdditionalLibraryDirectories>
     </Link>
-    <PreBuildEvent>
-      <!-- Build only the NV3DLib static lib target inside the submodule
-           (skips its DX11/DX12/OGL/Vulkan sample exes). $(Configuration)-MD
-           maps Debug/Release onto NV3D-Lib's Debug-MD/Release-MD configs,
-           matching this project's default /MDd //MD runtime. -->
-      <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\external\NV3D-Lib\tools\build.ps1" -Configuration $(Configuration)-MD -Platform $(PlatformShortName) -Target NV3DLib</Command>
-    </PreBuildEvent>
     <PostBuildEvent>
       <Command>
 		XCOPY "$(ProjectDir)$(ProjectName)" "$(SolutionDir)output\drivers\$(ProjectName)" /S /Y /I
